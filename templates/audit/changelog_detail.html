@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Состояние объекта{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>{{ entry.model_title }} №{{ entry.object_id }}</h1><a class="btn alt" href="{% url 'audit:list' %}">К журналу</a></div>
+<div class="card"><dl class="dl">
+  <dt>Операция</dt><dd>{{ entry.get_action_display }}</dd>
+  <dt>Когда</dt><dd>{{ entry.changed_at|date:"d.m.Y H:i:s" }}</dd>
+  <dt>Кто</dt><dd>{{ entry.changed_by.get_full_name|default:entry.changed_by.username|default:"система" }}</dd>
+  <dt>Описание</dt><dd>{{ entry.summary|default:"—" }}</dd>
+</dl></div>
+<h2>Что изменилось</h2>
+<div class="tablewrap"><table><tr><th>Поле</th><th>Было</th><th>Стало</th></tr>
+{% for field, before, after in diff %}<tr><td><code>{{ field }}</code></td><td>{{ before }}</td><td><strong>{{ after }}</strong></td></tr>
+{% empty %}<tr><td colspan="3" class="muted">Изменений относительно предыдущего состояния нет.</td></tr>{% endfor %}</table></div>
+<h2>Все состояния объекта</h2>
+<div class="tablewrap"><table><tr><th>Когда</th><th>Операция</th><th>Кто</th><th></th></tr>
+{% for t in timeline %}<tr><td>{{ t.changed_at|date:"d.m.Y H:i" }}</td><td>{{ t.get_action_display }}{% if t.pk == entry.pk %} <span class="badge ok">текущая</span>{% endif %}</td><td>{{ t.changed_by.get_full_name|default:t.changed_by.username|default:"система" }}</td><td>{% if t.pk != entry.pk %}<a class="btn alt sm" href="{% url 'audit:detail' t.pk %}">Открыть</a>{% endif %}</td></tr>{% endfor %}</table></div>
+{% endblock %}

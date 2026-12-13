@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+*.log
+media/*
+!media/.gitkeep
+staticfiles/
+
+# Секреты
+.env
+
+# IDE / ОС
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

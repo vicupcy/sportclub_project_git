@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Удаление{% endblock %}
+{% block content %}
+<div class="formcard" style="max-width:560px">
+  <div class="card">
+    <h1 style="font-size:1.5rem">{{ title }}</h1>
+    {% if hint %}<p class="muted">{{ hint }}</p>{% endif %}
+    <p>Это действие нельзя отменить.</p>
+    <form method="post" class="formactions" style="margin-top:20px">{% csrf_token %}
+      <button class="btn danger" type="submit">Да, удалить</button>
+      <a class="btn alt" href="javascript:history.back()">Отмена</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

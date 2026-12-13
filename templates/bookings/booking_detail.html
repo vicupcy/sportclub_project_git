@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Запись{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>{{ booking.session.workout_type }}</h1><span class="badge {% if booking.status == 'attended' %}ok{% elif booking.status == 'missed' or booking.status == 'cancelled' %}bad{% endif %}">{{ booking.get_status_display }}</span></div>
+<div class="card"><dl class="dl">
+  <dt>Когда</dt><dd>{{ booking.session.start|date:"l, j E Y, H:i" }}</dd>
+  <dt>Зал</dt><dd>{{ booking.session.hall }}</dd>
+  <dt>Тренер</dt><dd>{{ booking.session.trainer }}</dd>
+  <dt>Клиент</dt><dd>{{ booking.client.get_full_name|default:booking.client.username }}</dd>
+  <dt>Абонемент</dt><dd>{{ booking.membership.plan }}</dd>
+</dl></div>
+<h2>История статусов</h2>
+<div class="tablewrap"><table><tr><th>Когда</th><th>Было</th><th>Стало</th><th>Кто изменил</th><th>Комментарий</th></tr>
+{% for h in booking.history.all %}<tr><td>{{ h.changed_at|date:"d.m.Y H:i" }}</td><td>{{ h.get_old_status_display|default:"—" }}</td><td>{{ h.get_new_status_display }}</td><td>{{ h.changed_by.get_full_name|default:h.changed_by.username }}</td><td>{{ h.comment }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

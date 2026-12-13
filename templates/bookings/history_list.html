@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}История операций{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>История изменений записей</h1></div>
+<form method="get" class="card filters">
+  <div><label for="q">Поиск</label><input class="field" id="q" name="q" value="{{ request.GET.q }}" placeholder="Клиент или вид тренировки"></div>
+  <div><label for="st">Новый статус</label><select class="field" id="st" name="status"><option value="">Любой</option>
+  <option value="booked" {% if request.GET.status == 'booked' %}selected{% endif %}>Записан</option><option value="attended" {% if request.GET.status == 'attended' %}selected{% endif %}>Посетил</option><option value="missed" {% if request.GET.status == 'missed' %}selected{% endif %}>Пропустил</option><option value="cancelled" {% if request.GET.status == 'cancelled' %}selected{% endif %}>Отменена</option></select></div>
+  <div><button class="btn">Найти</button><a class="btn alt" href="?">Сбросить</a></div>
+</form>
+<div class="tablewrap"><table><tr><th>Когда</th><th>Клиент</th><th>Занятие</th><th>Изменение</th><th>Кто</th></tr>
+{% for h in items %}<tr><td>{{ h.changed_at|date:"d.m.Y H:i" }}</td><td><strong>{{ h.booking.client.get_full_name|default:h.booking.client.username }}</strong></td>
+<td><a href="{% url 'bookings:detail' h.booking_id %}">{{ h.booking.session.workout_type }}</a><span class="muted">{{ h.booking.session.start|date:"d.m H:i" }}</span></td>
+<td>{{ h.get_old_status_display|default:"—" }} → {{ h.get_new_status_display }}</td><td>{{ h.changed_by.get_full_name|default:h.changed_by.username }}</td></tr>
+{% empty %}<tr><td colspan="5">Записей нет.</td></tr>{% endfor %}</table></div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

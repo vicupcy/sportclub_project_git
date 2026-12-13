@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Абонементы{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Абонементы</h1>{% if role == 'manager' %}<a class="btn" href="{% url 'memberships:plan_create' %}">Новый тариф</a>{% endif %}</div>
+<form method="get" class="card filters">
+  <div><label for="q">Поиск</label><input class="field" id="q" name="q" value="{{ request.GET.q }}" placeholder="Название или описание"></div>
+  <div><label for="mp">Цена до, ₽</label><input class="field" id="mp" type="number" min="0" name="max_price" value="{{ request.GET.max_price }}" placeholder="Любая"></div>
+  <div><label for="sort">Сортировка</label><select class="field" id="sort" name="sort"><option value="price">Сначала дешёвые</option><option value="-price" {% if request.GET.sort == '-price' %}selected{% endif %}>Сначала дорогие</option><option value="visits_limit" {% if request.GET.sort == 'visits_limit' %}selected{% endif %}>По числу занятий</option></select></div>
+  <div><button class="btn">Применить</button><a class="btn alt" href="?">Сбросить</a></div>
+</form>
+<div class="grid">
+{% for p in plans %}
+<div class="card stack plan">
+  <div class="row" style="flex-wrap:nowrap"><h3>{{ p.name }}</h3>{% if not p.is_active %}<span class="badge warn">Не продаётся</span>{% endif %}</div>
+  <div class="price">{{ p.price|floatformat:"0g" }} ₽</div>
+  <div class="meta"><span>занятий: {{ p.visits_limit }}</span><span>срок: {{ p.duration_days }} дн.</span><span>{{ p.price_per_visit }} ₽ за занятие</span></div>
+  <p>{{ p.description }}</p>
+  <div class="badges">{% for w in p.workout_types.all %}<span class="badge">{{ w }}</span>{% empty %}<span class="badge ok">Все направления</span>{% endfor %}</div>
+  <div class="foot">
+  {% if role == 'client' and p.is_active %}<form method="post" action="{% url 'memberships:buy' p.pk %}">{% csrf_token %}<button class="btn signal">Купить</button></form>
+  {% elif not user.is_authenticated %}<a class="btn alt" href="{% url 'accounts:login' %}">Войдите, чтобы купить</a>{% endif %}
+  {% if role == 'manager' %}<a class="btn alt sm" href="{% url 'memberships:plan_update' p.pk %}">Изменить</a><a class="btn danger sm" href="{% url 'memberships:plan_delete' p.pk %}">Удалить</a>{% endif %}
+  </div>
+</div>{% empty %}<p class="muted">Тарифы не найдены.</p>{% endfor %}
+</div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

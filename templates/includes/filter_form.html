@@ -1,0 +1,6 @@
+<form method="get" class="card filters{% if filter_form.four %} four{% endif %}">
+  {% for field in filter_form %}
+  <div><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}</div>
+  {% endfor %}
+  <div><button class="btn" type="submit">Применить</button><a class="btn alt" href="?">Сбросить</a></div>
+</form>

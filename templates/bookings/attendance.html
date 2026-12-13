@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Посещаемость{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Посещаемость: {{ session.workout_type }}</h1><a class="btn alt" href="{{ session.get_absolute_url }}">К занятию</a></div>
+<div class="meta" style="margin-top:-12px"><span>{{ session.start|date:"d.m.Y H:i" }}</span><span>{{ session.hall }}</span></div>
+{% if session.is_past %}
+<form method="post">{% csrf_token %}
+<div class="tablewrap"><table><tr><th>Клиент</th><th>Сейчас</th><th style="text-align:center">Был</th><th style="text-align:center">Не был</th></tr>
+{% for b in bookings %}<tr><td><strong>{{ b.client.get_full_name|default:b.client.username }}</strong></td><td>{{ b.get_status_display }}</td>
+<td style="text-align:center"><input type="radio" name="b{{ b.pk }}" value="present" {% if b.status == 'attended' %}checked{% endif %} aria-label="Был"></td>
+<td style="text-align:center"><input type="radio" name="b{{ b.pk }}" value="absent" {% if b.status == 'missed' %}checked{% endif %} aria-label="Не был"></td></tr>
+{% empty %}<tr><td colspan="4">Никто не был записан.</td></tr>{% endfor %}</table></div>
+{% if bookings %}<button class="btn">Сохранить</button>{% endif %}
+</form>
+{% else %}<div class="msg info">Занятие ещё не началось: отмечать посещаемость можно после начала.</div>{% endif %}
+{% endblock %}

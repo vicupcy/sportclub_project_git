@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Главная{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow"><span></span>Фитнес-клуб · Москва</div>
+    <h1>Тренируйся<br>в своём <em>ритме.</em></h1>
+    <p>Выбирайте занятия, записывайтесь и следите за своим прогрессом — без звонков и лишних сообщений.</p>
+    <div class="actions">
+      <a class="btn signal" href="{% url 'schedule:session_list' %}">Открыть расписание</a>
+      {% if not user.is_authenticated %}<a class="btn onblue" href="{% url 'accounts:register' %}">Создать аккаунт</a>{% endif %}
+    </div>
+    <div class="hero-meta"><span>FORMA CLUB</span><i></i><span>ДВИЖЕНИЕ НАЧИНАЕТСЯ ЗДЕСЬ</span></div>
+  </div>
+  <div class="hero-art" aria-label="Ближайшие занятия">
+    <div class="hero-topline"><span>БЛИЖАЙШЕЕ</span><span>01 / 03</span></div>
+    <div class="hero-word" aria-hidden="true">MOVE</div>
+    <div class="board">
+    <div class="board-title"><h2>Следующие тренировки</h2><span class="live-dot">LIVE</span></div>
+    {% for s in sessions|slice:":3" %}
+    <a class="slot" href="{{ s.get_absolute_url }}" style="--i:{{ forloop.counter0 }}">
+      <span><span class="time">{{ s.start|date:"H:i" }}</span><small>{{ s.start|date:"D, j E" }}</small></span>
+      <span><span class="name">{{ s.workout_type }}</span><small>{{ s.trainer }}</small></span>
+      {% include 'includes/meter.html' %}
+    </a>
+    {% empty %}<p class="muted" style="padding:1rem 0">Пока нет запланированных занятий.</p>{% endfor %}
+    </div>
+    <div class="hero-caption">Запись открыта<br>в любое время</div>
+  </div>
+</section>
+
+<section class="directions" aria-labelledby="directions-title">
+  <div class="directions-head">
+    <div><div class="section-kicker">Выберите свой формат</div><h2 id="directions-title">Больше, чем<br>просто тренировка</h2></div>
+    <div class="slider-controls" aria-label="Навигация по направлениям"><button class="slider-btn" type="button" data-slider="prev" aria-label="Предыдущие направления">←</button><button class="slider-btn primary" type="button" data-slider="next" aria-label="Следующие направления">→</button></div>
+  </div>
+  <div class="direction-rail" data-slider-rail tabindex="0" aria-label="Направления клуба">
+    <a class="direction-card power" href="{% url 'schedule:type_list' %}"><span class="direction-tag">01 · Сила</span><h3>Функциональные<br>тренировки</h3><p>Сила, выносливость и энергия для реальной жизни.</p><span class="direction-link">Смотреть расписание <b>↗</b></span><div class="card-shape power-shape"><i></i><i></i><i></i><strong>MOVE</strong></div></a>
+    <a class="direction-card balance" href="{% url 'schedule:type_list' %}"><span class="direction-tag">02 · Баланс</span><h3>Йога<br>и пилатес</h3><p>Точность движения, гибкость и пространство для себя.</p><span class="direction-link">Смотреть расписание <b>↗</b></span><div class="card-shape balance-shape"><i></i><i></i><i></i><strong>FLOW</strong></div></a>
+    <a class="direction-card water" href="{% url 'schedule:type_list' %}"><span class="direction-tag">03 · Вода</span><h3>Плавание<br>и аквафитнес</h3><p>Мягкая нагрузка, техника и удовольствие от движения.</p><span class="direction-link">Смотреть расписание <b>↗</b></span><div class="card-shape water-shape"><i></i><i></i><i></i><strong>SWIM</strong></div></a>
+    <a class="direction-card boxing" href="{% url 'schedule:type_list' %}"><span class="direction-tag">04 · Темп</span><h3>Единоборства<br>и кардио</h3><p>Сбросьте напряжение и почувствуйте свой темп.</p><span class="direction-link">Смотреть расписание <b>↗</b></span><div class="card-shape boxing-shape"><i></i><i></i><i></i><strong>PACE</strong></div></a>
+  </div>
+</section>
+
+<div class="split">
+  <section><div class="section-kicker">01 — Направления</div><h2>Двигайтесь так,<br>как нравится вам</h2>
+    <div class="list">{% for t in types %}<a href="{% url 'schedule:type_list' %}?q={{ t.name|urlencode }}"><span>{{ t.name }}</span><span class="muted">{{ t.n }} занятий</span></a>{% empty %}<p class="muted">Нет данных.</p>{% endfor %}</div>
+  </section>
+  <section><div class="section-kicker">02 — Абонементы</div><h2>Ваш темп.<br>Ваши условия.</h2>
+    <div class="list">{% for p in plans %}<div><span>{{ p.name }}<span class="muted" style="display:block">занятий: {{ p.visits_limit }}, срок: {{ p.duration_days }} дн.</span></span><span class="price">{{ p.price|floatformat:"0g" }} ₽</span></div>{% empty %}<p class="muted">Тарифов пока нет.</p>{% endfor %}</div>
+    <p><a href="{% url 'memberships:plan_list' %}">Все тарифы</a></p>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Личный кабинет{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Личный кабинет</h1><a class="btn alt" href="{% url 'accounts:profile' %}">Редактировать профиль</a></div>
+<div class="card profile">
+  {% if user.profile.photo %}<img class="avatar" src="{{ user.profile.photo.url }}" alt="">{% else %}<span class="initial lg">{{ user.first_name|default:user.username|slice:":1" }}</span>{% endif %}
+  <div><h2>{{ user.get_full_name|default:user.username }}</h2>
+    <div class="badges" style="margin-bottom:8px"><span class="badge">{{ user.profile.get_role_display }}</span></div>
+    <div class="meta" style="margin:0"><span>{{ user.email|default:"email не указан" }}</span><span>{{ user.profile.phone|default:"телефон не указан" }}</span></div></div>
+</div>
+
+{% if role == 'client' %}
+<div class="statrow">
+  <div class="s"><div class="muted">Осталось занятий</div>
+    <div class="stat">{% if active_membership %}{{ active_membership.visits_left }}{% else %}0{% endif %}</div>
+    {% if active_membership %}<div class="muted">{{ active_membership.plan }}, до {{ active_membership.end_date|date:"d.m.Y" }}</div>
+    {% else %}<a class="btn signal sm" href="{% url 'memberships:plan_list' %}">Купить абонемент</a>{% endif %}</div>
+  <div class="s"><div class="muted">Посещено</div><div class="stat">{{ stats.attended }}</div></div>
+  <div class="s"><div class="muted">Пропущено</div><div class="stat">{{ stats.missed }}</div></div>
+</div>
+<h2>Ближайшие занятия</h2>
+<div class="tablewrap"><table><tr><th>Когда</th><th>Занятие</th><th>Тренер</th><th></th></tr>
+{% for b in upcoming %}<tr><td>{{ b.session.start|date:"d.m.Y H:i" }}</td><td><a href="{{ b.session.get_absolute_url }}">{{ b.session.workout_type }}</a></td><td>{{ b.session.trainer }}</td>
+<td><form method="post" action="{% url 'bookings:cancel' b.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{% url 'accounts:dashboard' %}"><button class="btn alt sm">Отменить</button></form></td></tr>
+{% empty %}<tr><td colspan="4" class="muted">Нет предстоящих записей. <a href="{% url 'schedule:session_list' %}">Выбрать занятие</a></td></tr>{% endfor %}
+</table></div>
+<h2>Последние абонементы</h2>
+<div class="tablewrap"><table><tr><th>Тариф</th><th>Период</th><th>Осталось</th><th>Статус</th></tr>
+{% for m in memberships %}<tr><td>{{ m.plan }}</td><td>{{ m.start_date|date:"d.m.Y" }} — {{ m.end_date|date:"d.m.Y" }}</td><td>{{ m.visits_left }}</td><td>{{ m.get_status_display }}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">Абонементов пока нет.</td></tr>{% endfor %}</table></div>
+
+{% elif role == 'trainer' %}
+<h2>Мои ближайшие занятия</h2>
+<div class="tablewrap"><table><tr><th>Когда</th><th>Занятие</th><th>Зал</th><th>Записано</th></tr>
+{% for s in upcoming_sessions %}<tr><td>{{ s.start|date:"d.m.Y H:i" }}</td><td><a href="{{ s.get_absolute_url }}">{{ s.workout_type }}</a></td><td>{{ s.hall }}</td><td>{{ s.booked }} / {{ s.capacity }}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">Занятий нет.</td></tr>{% endfor %}</table></div>
+<h2>Прошедшие — отметьте посещаемость</h2>
+<div class="tablewrap"><table><tr><th>Когда</th><th>Занятие</th><th>Записано</th><th></th></tr>
+{% for s in past_sessions %}<tr><td>{{ s.start|date:"d.m.Y H:i" }}</td><td>{{ s.workout_type }}</td><td>{{ s.booked }}</td><td><a class="btn sm" href="{% url 'bookings:attendance' s.pk %}">Посещаемость</a></td></tr>
+{% empty %}<tr><td colspan="4" class="muted">Нет прошедших занятий.</td></tr>{% endfor %}</table></div>
+
+{% else %}
+<div class="statrow">
+  <div class="s"><div class="muted">Клиентов</div><div class="stat">{{ clients_count }}</div></div>
+  <div class="s"><div class="muted">Действующих абонементов</div><div class="stat">{{ active_memberships }}</div></div>
+</div>
+<div class="sechead"><h2>Занятия сегодня</h2><a class="btn sm" href="{% url 'schedule:session_create' %}">Новое занятие</a></div>
+<div class="tablewrap"><table><tr><th>Время</th><th>Занятие</th><th>Тренер</th><th>Записано</th></tr>
+{% for s in today_sessions %}<tr><td>{{ s.start|date:"H:i" }}</td><td><a href="{{ s.get_absolute_url }}">{{ s.workout_type }}</a></td><td>{{ s.trainer }}</td><td>{{ s.booked }} / {{ s.capacity }}</td></tr>
+{% empty %}<tr><td colspan="4" class="muted">Сегодня занятий нет.</td></tr>{% endfor %}</table></div>
+<div class="row" style="justify-content:flex-start;gap:12px"><a class="btn alt" href="{% url 'schedule:trainer_create' %}">Добавить тренера</a><a class="btn alt" href="{% url 'memberships:plan_create' %}">Добавить тариф</a><a class="btn alt" href="{% url 'schedule:type_create' %}">Добавить вид тренировки</a></div>
+{% endif %}
+{% endblock %}

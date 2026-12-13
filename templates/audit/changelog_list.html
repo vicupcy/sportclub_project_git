@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Журнал изменений{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Журнал изменений</h1></div>
+<form method="get" class="card filters">
+  <div><label for="q">Поиск</label><input class="field" id="q" name="q" value="{{ request.GET.q }}" placeholder="Описание или пользователь"></div>
+  <div><label for="model">Объект</label><select class="field" id="model" name="model"><option value="">Все объекты</option>{% for value, title in models %}<option value="{{ value }}" {% if request.GET.model == value %}selected{% endif %}>{{ title }}</option>{% endfor %}</select></div>
+  <div><label for="action">Операция</label><select class="field" id="action" name="action"><option value="">Любая</option>{% for v, l in actions %}<option value="{{ v }}" {% if request.GET.action == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div><button class="btn">Применить</button><a class="btn alt" href="?">Сбросить</a></div>
+</form>
+<div class="tablewrap"><table><tr><th>Когда</th><th>Объект</th><th>Операция</th><th>Описание</th><th>Кто</th><th></th></tr>
+{% for e in items %}<tr><td>{{ e.changed_at|date:"d.m.Y H:i" }}</td><td>{{ e.model_title }} №{{ e.object_id }}</td><td><span class="badge">{{ e.get_action_display }}</span></td><td>{{ e.summary }}</td><td>{{ e.changed_by.get_full_name|default:e.changed_by.username|default:"система" }}</td><td><a class="btn alt sm" href="{% url 'audit:detail' e.pk %}">Состояние</a></td></tr>
+{% empty %}<tr><td colspan="6" class="muted">Записей нет.</td></tr>{% endfor %}</table></div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

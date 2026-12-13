@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<div class="auth">
+  <aside><h1>С возвращением</h1><p>Войдите, чтобы записываться на занятия, видеть остаток по абонементу и историю посещений.</p></aside>
+  <div class="formside"><h2>Вход</h2>
+  <form method="post">{% csrf_token %}
+    {% include 'includes/form_fields.html' %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="formactions"><button class="btn" type="submit">Войти</button><a class="btn alt" href="{% url 'accounts:register' %}">Создать аккаунт</a></div>
+  </form></div>
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Уведомления{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Уведомления</h1>
+{% if unread_count %}<form method="post" action="{% url 'engagement:read_all' %}">{% csrf_token %}<button class="btn alt">Прочитать все ({{ unread_count }})</button></form>{% endif %}</div>
+<div class="tablewrap"><table><tr><th>Когда</th><th>Сообщение</th><th></th></tr>
+{% for n in items %}<tr><td>{{ n.created_at|date:"d.m.Y H:i" }}</td><td>{% if not n.is_read %}<span class="badge ok">новое</span> {% endif %}{% if n.link %}<a href="{{ n.link }}">{{ n.text }}</a>{% else %}{{ n.text }}{% endif %}</td>
+<td>{% if not n.is_read %}<form method="post" action="{% url 'engagement:read_one' n.pk %}">{% csrf_token %}<button class="btn alt sm">Прочитано</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="3" class="muted">Уведомлений нет.</td></tr>{% endfor %}</table></div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

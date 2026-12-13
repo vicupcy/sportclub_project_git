@@ -1,0 +1,15 @@
+{% if form.non_field_errors %}<ul class="errorlist" style="margin-bottom:16px">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<div class="formgrid">
+{% for field in form %}
+  {% if field.field.widget.input_type == 'checkbox' and not field.field.widget.allow_multiple_selected %}
+  <div class="form-row check half">{{ field }}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field.errors }}</div>
+  {% else %}
+  <div class="form-row{% if field.name in form.half_fields %} half{% endif %}">
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    {% if field.help_text %}<div class="helptext">{{ field.help_text|safe }}</div>{% endif %}
+    {{ field.errors }}
+  </div>
+  {% endif %}
+{% endfor %}
+</div>

@@ -1,0 +1,6 @@
+{# Шкала заполнения: передайте s (занятие с booked/free/capacity) #}
+{% widthratio s.booked s.capacity 100 as pct %}
+<div class="meter {% if s.free <= 0 %}full{% elif pct|add:'0' >= 80 %}low{% endif %}">
+  <b><i style="width:{{ pct }}%"></i></b>
+  <span>{% if s.free <= 0 %}мест нет{% else %}свободно {{ s.free }}{% endif %}</span>
+</div>

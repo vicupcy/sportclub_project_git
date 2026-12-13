@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Виды тренировок{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Виды тренировок</h1>{% if role == 'manager' %}<a class="btn" href="{% url 'schedule:type_create' %}">Добавить вид</a>{% endif %}</div>
+<form method="get" class="card searchbar"><input class="field" name="q" value="{{ request.GET.q }}" placeholder="Название"><button class="btn">Найти</button></form>
+<div class="card">
+{% for t in types %}
+<div class="tt">
+  {% if t.image %}<img class="thumb" src="{{ t.image.url }}" alt="">{% else %}<span class="initial">{{ t.name|slice:":1" }}</span>{% endif %}
+  <div><h3>{{ t.name }}</h3>
+    <div class="meta"><span>{{ t.duration_minutes }} мин</span><span>до {{ t.default_capacity }} человек</span><span>ближайших занятий: {{ t.upcoming }}</span></div>
+    <p>{{ t.description|truncatewords:25 }}</p></div>
+  <div class="acts"><a class="btn alt sm" href="{% url 'schedule:session_list' %}?workout_type={{ t.pk }}">Расписание</a>
+  {% if role == 'manager' %}<a class="btn alt sm" href="{% url 'schedule:type_update' t.pk %}">Изменить</a><a class="btn danger sm" href="{% url 'schedule:type_delete' t.pk %}">Удалить</a>{% endif %}</div>
+</div>
+{% empty %}<p class="muted" style="text-align:center;padding:24px 0;margin:0">Ничего не найдено.</p>{% endfor %}
+</div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block title %}Клиенты{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Клиенты</h1></div>
+<form method="get" class="card searchbar"><input class="field" name="q" value="{{ request.GET.q }}" placeholder="Фамилия, имя, логин или телефон"><button class="btn">Найти</button></form>
+<div class="tablewrap"><table>
+<tr><th>Клиент</th><th>Телефон</th><th class="num">Посетил</th><th class="num">Пропустил</th></tr>
+{% for c in clients %}
+<tr><td><strong>{{ c.user.get_full_name|default:c.user.username }}</strong><span class="muted">{{ c.user.email }}</span></td><td>{{ c.phone|default:"—" }}</td><td class="num">{{ c.visits }}</td><td class="num">{{ c.misses }}</td></tr>
+{% empty %}<tr><td colspan="4">Клиенты не найдены.</td></tr>{% endfor %}
+</table></div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

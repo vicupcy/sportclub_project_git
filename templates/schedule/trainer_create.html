@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Новый тренер{% endblock %}
+{% block content %}
+<div class="formcard"><h1>Новый тренер</h1>
+<div class="card"><form method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
+  <h2 style="margin-top:0">Учётная запись</h2>{% include 'includes/form_fields.html' with form=user_form %}
+  <h2>Карточка тренера</h2>{% include 'includes/form_fields.html' with form=trainer_form %}
+  <div class="formactions"><button class="btn" type="submit">Создать тренера</button><a class="btn alt" href="{% url 'schedule:trainer_list' %}">Отмена</a></div>
+</form></div></div>
+{% endblock %}

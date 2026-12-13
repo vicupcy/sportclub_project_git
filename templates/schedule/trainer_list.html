@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}Тренеры{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Тренеры</h1>{% if role == 'manager' %}<a class="btn" href="{% url 'schedule:trainer_create' %}">Добавить тренера</a>{% endif %}</div>
+<form method="get" class="card filters">
+  <div><label for="q">Поиск</label><input class="field" id="q" name="q" value="{{ request.GET.q }}" placeholder="Имя или специализация"></div>
+  <div><label for="type">Направление</label><select class="field" id="type" name="type"><option value="">Все направления</option>{% for t in types %}<option value="{{ t.pk }}" {% if request.GET.type == t.pk|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>{% endfor %}</select></div>
+  <div><label for="min_rating">Рейтинг от</label><select class="field" id="min_rating" name="min_rating"><option value="">Любой</option>{% for i in '54321' %}<option value="{{ i }}" {% if request.GET.min_rating == i %}selected{% endif %}>{{ i }}+</option>{% endfor %}</select></div>
+  <div><label for="sort">Сортировка</label><select class="field" id="sort" name="sort"><option value="">По фамилии</option><option value="rating" {% if request.GET.sort == 'rating' %}selected{% endif %}>По рейтингу</option><option value="experience" {% if request.GET.sort == 'experience' %}selected{% endif %}>По стажу</option></select></div>
+  <div><button class="btn">Найти</button><a class="btn alt" href="?">Сбросить</a></div>
+</form>
+<div class="grid">
+{% for t in trainers %}
+<div class="card stack">
+  <div style="display:flex;gap:16px;align-items:center;margin-bottom:16px">
+    {% if t.photo %}<img class="avatar" style="width:56px;height:56px" src="{{ t.photo.url }}" alt="">{% else %}<span class="initial">{{ t.user.first_name|slice:":1" }}</span>{% endif %}
+    <div><h3><a href="{{ t.get_absolute_url }}" style="color:inherit;text-decoration:none">{{ t }}</a></h3><div class="muted">{{ t.specialization }}</div></div>
+  </div>
+  <div class="meta" style="margin-top:0"><span>стаж {{ t.experience_years }} лет</span><span>ближайших занятий: {{ t.upcoming }}</span>{% if t.reviews_n %}<span>★ {{ t.avg_rating|floatformat:1 }} ({{ t.reviews_n }})</span>{% endif %}</div>
+  <div class="badges">{% for w in t.workout_types.all %}<span class="badge">{{ w }}</span>{% endfor %}</div>
+  <div class="foot"><a class="btn alt sm" href="{{ t.get_absolute_url }}">Подробнее</a></div>
+</div>{% empty %}<p class="muted">Тренеры не найдены.</p>{% endfor %}
+</div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

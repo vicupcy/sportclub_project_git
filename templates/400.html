@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Некорректный запрос{% endblock %}
+{% block content %}<div class="card"><h1>Не удалось обработать запрос</h1><p>Запрос содержит некорректные данные. Вернитесь назад и попробуйте ещё раз.</p><a class="btn" href="{% url 'home' %}">На главную</a></div>{% endblock %}

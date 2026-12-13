@@ -1,0 +1,7 @@
+{% if is_paginated %}
+<nav class="pager" aria-label="Страницы">
+  {% if page_obj.has_previous %}<a class="btn alt sm" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.previous_page_number }}">Назад</a>{% endif %}
+  <span class="muted">Страница {{ page_obj.number }} из {{ paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a class="btn alt sm" href="?{% if querystring %}{{ querystring }}&{% endif %}page={{ page_obj.next_page_number }}">Вперёд</a>{% endif %}
+</nav>
+{% endif %}

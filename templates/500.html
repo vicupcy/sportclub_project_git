@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}Ошибка сервера{% endblock %}
+{% block content %}<div class="card"><h1>Что-то пошло не так</h1><p>На сервере произошла ошибка. Мы уже знаем о ней — попробуйте повторить действие позже.</p><a class="btn" href="{% url 'home' %}">На главную</a></div>{% endblock %}

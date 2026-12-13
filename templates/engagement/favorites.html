@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Избранные тренеры{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Избранные тренеры</h1><a class="btn alt" href="{% url 'schedule:trainer_list' %}">Все тренеры</a></div>
+<div class="grid">
+{% for f in favorites %}{% with t=f.trainer %}
+<div class="card stack"><h3><a href="{{ t.get_absolute_url }}" style="color:inherit;text-decoration:none">{{ t }}</a></h3>
+  <div class="muted">{{ t.specialization }}</div>
+  <div class="badges">{% for w in t.workout_types.all %}<span class="badge">{{ w }}</span>{% endfor %}</div>
+  <div class="foot"><a class="btn alt sm" href="{{ t.get_absolute_url }}">Подробнее</a>
+    <form method="post" action="{% url 'engagement:favorite_toggle' t.pk %}" style="display:inline">{% csrf_token %}<input type="hidden" name="next" value="{% url 'engagement:favorites' %}"><button class="btn danger sm">Убрать</button></form></div></div>
+{% endwith %}{% empty %}<p class="muted">В избранном пока пусто. Откройте карточку тренера и нажмите «В избранное».</p>{% endfor %}
+</div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Расписание{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Расписание занятий</h1>
+{% if role == 'manager' %}<a class="btn" href="{% url 'schedule:session_create' %}">Новое занятие</a>{% endif %}</div>
+{% include 'includes/filter_form.html' %}
+<p class="muted" style="margin:-4px 0 12px">Найдено: {{ paginator.count }}. Без выбора дат показываются только будущие занятия.</p>
+<div class="tablewrap"><table>
+<tr><th>Время</th><th>Занятие</th><th>Тренер</th><th>Зал</th><th>Места</th><th></th></tr>
+{% for s in sessions %}
+<tr><td><span class="time">{{ s.start|date:"H:i" }}</span><span class="muted">{{ s.start|date:"D, j E" }}, до {{ s.end|date:"H:i" }}</span></td>
+<td><a href="{{ s.get_absolute_url }}"><strong>{{ s.workout_type }}</strong></a></td><td>{{ s.trainer }}</td><td>{{ s.hall }}</td>
+<td>{% include 'includes/meter.html' %}</td>
+<td>{% if role == 'manager' %}<a class="btn alt sm" href="{% url 'schedule:session_update' s.pk %}">Изменить</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="muted">Занятий по заданным условиям нет. Измените фильтры.</td></tr>{% endfor %}
+</table></div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

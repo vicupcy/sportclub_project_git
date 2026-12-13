@@ -1,0 +1,74 @@
+{% load static %}<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Спортивный клуб{% endblock %} — Спортклуб</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=3">
+</head>
+<body>
+<div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-mark"><i></i><i></i><i></i></span><span>FORMA</span></a>
+    <nav class="main" aria-label="Основное меню">
+      <a href="{% url 'schedule:session_list' %}"{% if nav == 'sessions' %} aria-current="page"{% endif %}>Расписание</a>
+      <a href="{% url 'schedule:type_list' %}"{% if nav == 'types' %} aria-current="page"{% endif %}>Тренировки</a>
+      <a href="{% url 'schedule:trainer_list' %}"{% if nav == 'trainers' %} aria-current="page"{% endif %}>Тренеры</a>
+      <a href="{% url 'memberships:plan_list' %}"{% if nav == 'plans' %} aria-current="page"{% endif %}>Абонементы</a>
+    </nav>
+    <div class="userbox">
+      {% if user.is_authenticated %}
+        <a href="{% url 'engagement:notifications' %}"{% if nav == 'notifications' %} aria-current="page"{% endif %} title="Уведомления">Уведомления{% if unread_count %} <span class="badge ok">{{ unread_count }}</span>{% endif %}</a>
+        <a href="{% url 'accounts:dashboard' %}"{% if nav == 'cabinet' %} aria-current="page"{% endif %}>{{ user.get_full_name|default:user.username }}</a>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="linkbtn">Выйти</button></form>
+      {% else %}
+        <a href="{% url 'accounts:login' %}">Войти</a><a href="{% url 'accounts:register' %}">Регистрация</a>
+      {% endif %}
+    </div>
+  </div>
+  {% if role == 'client' or role == 'manager' %}
+  <div class="subnav"><div class="wrap">
+    <nav aria-label="Личный раздел">
+      {% if role == 'client' %}
+        <a href="{% url 'accounts:dashboard' %}"{% if nav == 'cabinet' %} aria-current="page"{% endif %}>Кабинет</a>
+        <a href="{% url 'bookings:my' %}"{% if nav == 'my_bookings' %} aria-current="page"{% endif %}>Мои записи</a>
+        <a href="{% url 'memberships:my' %}"{% if nav == 'my_memberships' %} aria-current="page"{% endif %}>Мои абонементы</a>
+        <a href="{% url 'engagement:favorites' %}"{% if nav == 'favorites' %} aria-current="page"{% endif %}>Избранное</a>
+      {% else %}
+        <a href="{% url 'accounts:dashboard' %}"{% if nav == 'cabinet' %} aria-current="page"{% endif %}>Кабинет</a>
+        <a href="{% url 'accounts:clients' %}"{% if nav == 'clients' %} aria-current="page"{% endif %}>Клиенты</a>
+        <a href="{% url 'memberships:all' %}"{% if nav == 'sales' %} aria-current="page"{% endif %}>Продажи</a>
+        <a href="{% url 'bookings:history' %}"{% if nav == 'history' %} aria-current="page"{% endif %}>История</a>
+        <a href="{% url 'reports:dashboard' %}"{% if nav == 'reports' %} aria-current="page"{% endif %}>Отчёты</a>
+        <a href="{% url 'audit:list' %}"{% if nav == 'audit' %} aria-current="page"{% endif %}>Журнал</a>
+        <a href="{% url 'admin:index' %}">Админка</a>
+      {% endif %}
+    </nav>
+  </div></div>
+  {% endif %}
+</header>
+<main><div class="wrap">
+  {% for m in messages %}<div class="msg {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
+  {% block content %}{% endblock %}
+</div></main>
+<footer><div class="wrap"><span class="brand"><span class="brand-mark"><i></i><i></i><i></i></span><span>FORMA</span></span><span>Тренировки, к которым хочется возвращаться</span><span>© {% now "Y" %}</span></div></footer>
+<script>
+  document.documentElement.classList.add('js');
+  const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
+    if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
+  }), { threshold: .08 });
+  document.querySelectorAll('.card, .statrow, .tablewrap, .split > section, .pagehead').forEach((el, index) => {
+    el.classList.add('reveal'); el.style.setProperty('--reveal-delay', `${Math.min(index * 45, 180)}ms`); observer.observe(el);
+  });
+  document.querySelectorAll('[data-slider-rail]').forEach((rail) => {
+    const section = rail.closest('.directions');
+    section?.querySelector('[data-slider="prev"]')?.addEventListener('click', () => rail.scrollBy({left: -rail.clientWidth * .78, behavior: 'smooth'}));
+    section?.querySelector('[data-slider="next"]')?.addEventListener('click', () => rail.scrollBy({left: rail.clientWidth * .78, behavior: 'smooth'}));
+  });
+</script>
+</body>
+</html>

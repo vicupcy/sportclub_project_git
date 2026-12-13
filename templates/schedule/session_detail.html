@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}{{ session.workout_type }}{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>{{ session.workout_type }}</h1>
+  {% if session.is_cancelled %}<span class="badge bad">Занятие отменено</span>{% endif %}</div>
+
+<div class="detail">
+  <div class="card">
+    <dl class="dl">
+      <dt>Дата</dt><dd>{{ session.start|date:"l, j E Y" }}</dd>
+      <dt>Время</dt><dd>{{ session.start|date:"H:i" }}–{{ session.end|date:"H:i" }}</dd>
+      <dt>Зал</dt><dd>{{ session.hall }}</dd>
+      <dt>Тренер</dt><dd><a href="{{ session.trainer.get_absolute_url }}">{{ session.trainer }}</a></dd>
+      <dt>Описание</dt><dd style="font-weight:400">{{ session.workout_type.description|default:"—" }}</dd>
+    </dl>
+  </div>
+  <aside class="card side">
+    <div><div class="muted">Занято мест</div><div class="bigmeter">{{ session.booked }} <span class="muted" style="font-size:1rem;font-weight:500">из {{ session.capacity }}</span></div></div>
+    {% with s=session %}{% include 'includes/meter.html' %}{% endwith %}
+    <div class="actions">
+    {% if role == 'client' %}
+      {% if my_booking %}
+        <span class="badge ok" style="align-self:flex-start">Вы записаны</span>
+        <form method="post" action="{% url 'bookings:cancel' my_booking.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ session.get_absolute_url }}"><button class="btn alt">Отменить запись</button></form>
+      {% elif not session.is_cancelled and not session.is_past %}
+        <form method="post" action="{% url 'bookings:book' session.pk %}">{% csrf_token %}<button class="btn signal" {% if session.free <= 0 %}disabled{% endif %}>Записаться</button></form>
+      {% endif %}
+    {% elif not user.is_authenticated %}<a class="btn" href="{% url 'accounts:login' %}?next={{ request.path }}">Войдите, чтобы записаться</a>{% endif %}
+    {% if role == 'manager' %}
+      <a class="btn alt" href="{% url 'schedule:session_update' session.pk %}">Изменить</a>
+      {% if not session.is_cancelled %}<form method="post" action="{% url 'schedule:session_cancel' session.pk %}" onsubmit="return confirm('Отменить занятие и все записи?')">{% csrf_token %}<button class="btn alt">Отменить занятие</button></form>{% endif %}
+      <a class="btn danger" href="{% url 'schedule:session_delete' session.pk %}">Удалить</a>
+    {% endif %}
+    </div>
+  </aside>
+</div>
+
+{% if can_mark %}
+<div class="sechead"><h2>Записанные клиенты</h2><a class="btn sm" href="{% url 'bookings:attendance' session.pk %}">Отметить посещаемость</a></div>
+<div class="tablewrap"><table><tr><th>Клиент</th><th>Статус</th></tr>
+{% for b in bookings %}<tr><td>{{ b.client.get_full_name|default:b.client.username }}</td><td>{{ b.get_status_display }}</td></tr>
+{% empty %}<tr><td colspan="2">Пока никто не записан.</td></tr>{% endfor %}</table></div>
+{% endif %}
+{% endblock %}

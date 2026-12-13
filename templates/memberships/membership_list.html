@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block title %}Продажи абонементов{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Проданные абонементы</h1></div>
+{% include 'includes/filter_form.html' %}
+<div class="tablewrap"><table><tr><th>Клиент</th><th>Тариф</th><th>Период</th><th class="num">Осталось</th><th class="num">Оплачено</th><th>Статус</th><th></th></tr>
+{% for m in memberships %}<tr><td><strong>{{ m.client.get_full_name|default:m.client.username }}</strong></td><td>{{ m.plan }}</td><td>{{ m.start_date|date:"d.m.Y" }} — {{ m.end_date|date:"d.m.Y" }}</td><td class="num">{{ m.visits_left }}</td><td class="num">{{ m.price_paid|floatformat:"0g" }} ₽</td>
+<td><span class="badge {% if m.status == 'active' %}ok{% elif m.status == 'cancelled' %}bad{% endif %}">{{ m.get_status_display }}</span></td>
+<td>{% if m.status == 'active' %}<form method="post" action="{% url 'memberships:cancel' m.pk %}" onsubmit="return confirm('Аннулировать абонемент?')">{% csrf_token %}<button class="btn alt sm">Аннулировать</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7">Ничего не найдено.</td></tr>{% endfor %}</table></div>
+{% include 'includes/pagination.html' %}
+{% endblock %}

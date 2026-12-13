@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}{{ trainer }}{% endblock %}
+{% block content %}
+<div class="card profile" style="align-items:flex-start;gap:24px">
+  {% if trainer.photo %}<img class="avatar" src="{{ trainer.photo.url }}" alt="">{% else %}<span class="initial lg" style="width:96px;height:96px;font-size:2.4rem">{{ trainer.user.first_name|slice:":1" }}</span>{% endif %}
+  <div style="flex:1"><h1 style="margin-bottom:4px">{{ trainer }}</h1>
+    <div class="meta"><span>{{ trainer.specialization }}</span><span>стаж {{ trainer.experience_years }} лет</span>{% if rating.n %}<span>★ {{ rating.avg|floatformat:1 }} ({{ rating.n }} отз.)</span>{% else %}<span>отзывов пока нет</span>{% endif %}</div>
+    <p>{{ trainer.bio|default:"Описание пока не заполнено." }}</p>
+    <div class="badges">{% for w in trainer.workout_types.all %}<span class="badge">{{ w }}</span>{% endfor %}</div>
+ {% if role == 'client' %}<form method="post" action="{% url 'engagement:favorite_toggle' trainer.pk %}" style="margin-top:12px">{% csrf_token %}<button class="btn {% if is_favorite %}alt{% else %}signal{% endif %} sm">{% if is_favorite %}Убрать из избранного{% else %}♥ В избранное{% endif %}</button></form>{% endif %}
+    {% if role == 'manager' %}<div class="row" style="justify-content:flex-start;gap:8px;margin-top:16px"><a class="btn alt sm" href="{% url 'schedule:trainer_update' trainer.pk %}">Изменить</a><a class="btn danger sm" href="{% url 'schedule:trainer_delete' trainer.pk %}">Удалить</a></div>{% endif %}</div>
+</div>
+<h2>Ближайшие занятия</h2>
+<div class="tablewrap"><table><tr><th>Время</th><th>Занятие</th><th>Места</th></tr>
+{% for s in sessions %}<tr><td><span class="time">{{ s.start|date:"H:i" }}</span><span class="muted">{{ s.start|date:"D, j E" }}</span></td><td><a href="{{ s.get_absolute_url }}"><strong>{{ s.workout_type }}</strong></a></td><td>{% include 'includes/meter.html' %}</td></tr>
+{% empty %}<tr><td colspan="3">Занятий пока нет.</td></tr>{% endfor %}</table></div>
+<h2>Отзывы клиентов</h2>
+<div class="stack">{% for r in reviews %}<div class="card"><strong>{{ r.author.get_full_name|default:r.author.username }}</strong> · {{ r.rating }}/5 <span class="muted">{{ r.created_at|date:"d.m.Y" }}</span>{% if r.comment %}<p style="margin:8px 0 0">{{ r.comment }}</p>{% endif %}</div>
+{% empty %}<p class="muted">Пока никто не оставил отзыв. Отзыв можно написать после посещённого занятия.</p>{% endfor %}</div>
+{% endblock %}

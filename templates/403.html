@@ -1,0 +1,2 @@
+{% extends 'base.html' %}
+{% block content %}<div class="card"><h1>Доступ запрещён</h1><p>{{ exception|default:"У вас нет прав для просмотра этой страницы." }}</p><a class="btn" href="{% url 'home' %}">На главную</a></div>{% endblock %}

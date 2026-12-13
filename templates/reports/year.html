@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Отчёт за {{ year }} год{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Отчёт за {{ year }} год</h1>
+  <div class="row" style="gap:8px">
+    {% if prev_year %}<a class="btn alt sm" href="{% url 'reports:year' prev_year %}">← {{ prev_year }}</a>{% endif %}
+    {% if next_year %}<a class="btn alt sm" href="{% url 'reports:year' next_year %}">{{ next_year }} →</a>{% endif %}
+    <a class="btn alt sm" href="{% url 'reports:dashboard' %}">Отчёт за период</a>
+  </div></div>
+<div class="statrow">
+  <div class="s"><div class="muted">Выручка за год</div><div class="stat">{{ total_rev|floatformat:"0g" }} ₽</div></div>
+  <div class="s"><div class="muted">Посещений за год</div><div class="stat">{{ total_visits }}</div></div>
+</div>
+<h2>Выручка по месяцам</h2>
+<div class="card">{% for r in rows %}<div class="barrow"><span>{{ r.name }}</span><div class="bar"><i style="width:{{ r.pct }}%"></i></div><strong>{{ r.revenue|floatformat:"0g" }} ₽</strong></div>{% endfor %}</div>
+<div class="tablewrap"><table><tr><th>Месяц</th><th class="num">Продано абонементов</th><th class="num">Занятий в расписании</th><th class="num">Посещений</th></tr>
+{% for r in rows %}<tr><td>{{ r.name }}</td><td class="num">{{ r.sold }}</td><td class="num">{{ r.sessions }}</td><td class="num">{{ r.visits }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

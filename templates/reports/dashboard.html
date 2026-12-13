@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Отчёты{% endblock %}
+{% block content %}
+<div class="pagehead"><h1>Статистика клуба</h1><span class="muted" style="font-size:1rem">{{ d_from|date:"d.m.Y" }} — {{ d_to|date:"d.m.Y" }} · <a href="{% url 'reports:year_current' %}">отчёт за год</a></span></div>
+<form method="get" class="card filters">
+  {% for f in form %}<div><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endfor %}
+  <div><button class="btn">Показать</button></div>
+</form>
+
+<div class="statrow">
+  <div class="s"><div class="muted">Выручка</div><div class="stat">{{ totals.revenue|default:0|floatformat:"0g" }} ₽</div></div>
+  <div class="s"><div class="muted">Продано абонементов</div><div class="stat">{{ totals.sold }}</div><div class="muted">средний чек {{ totals.avg_check|default:0|floatformat:"0g" }} ₽</div></div>
+  <div class="s"><div class="muted">Средняя заполняемость прошедших занятий</div><div class="stat">{{ fill_rate|default:0|floatformat:"0g" }}%</div></div>
+  <div class="s"><div class="muted">Клиентов в базе</div><div class="stat">{{ clients_count }}</div>
+    <div class="muted">действует: {{ status_counts.active|default:0 }}, истекло: {{ status_counts.expired|default:0 }}</div></div>
+</div>
+
+<h2>Выручка по месяцам</h2>
+<div class="card">{% for r in revenue_by_month %}<div class="barrow"><span>{{ r.month|date:"F Y" }}</span><div class="bar"><i style="width:{{ r.pct }}%"></i></div><strong>{{ r.total|floatformat:"0g" }} ₽</strong></div>{% empty %}<p class="muted" style="margin:0">Продаж за период нет.</p>{% endfor %}</div>
+
+<div class="split">
+<section><h2>Продажи по тарифам</h2><div class="tablewrap"><table><tr><th>Тариф</th><th class="num">Шт.</th><th class="num">Сумма</th></tr>
+{% for p in plans_sales %}<tr><td>{{ p.plan__name }}</td><td class="num">{{ p.n }}</td><td class="num">{{ p.total|floatformat:"0g" }} ₽</td></tr>{% empty %}<tr><td colspan="3" class="muted">Нет данных.</td></tr>{% endfor %}</table></div></section>
+<section><h2>Популярные тренировки</h2><div class="tablewrap"><table><tr><th>Вид</th><th class="num">Записей</th></tr>
+{% for t in popular_types %}<tr><td>{{ t.name }}</td><td class="num">{{ t.bookings_n }}</td></tr>{% empty %}<tr><td colspan="2" class="muted">Нет данных.</td></tr>{% endfor %}</table></div></section>
+</div>
+
+<h2>Загрузка тренеров</h2>
+<div class="tablewrap"><table><tr><th>Тренер</th><th class="num">Занятий</th><th class="num">Посещений</th></tr>
+{% for t in trainer_load %}<tr><td>{{ t }}</td><td class="num">{{ t.sessions_n }}</td><td class="num">{{ t.visits }}</td></tr>{% endfor %}</table></div>
+
+<h2>Рейтинг тренеров по отзывам</h2>
+<div class="tablewrap"><table><tr><th>Тренер</th><th class="num">Средняя оценка</th><th class="num">Отзывов</th></tr>
+{% for t in rated_trainers %}<tr><td>{{ t }}</td><td class="num">{{ t.avg|floatformat:1 }} / 5</td><td class="num">{{ t.n }}</td></tr>{% empty %}<tr><td colspan="3" class="muted">Отзывов пока нет.</td></tr>{% endfor %}</table></div>
+
+<h2>Самые активные клиенты</h2>
+<div class="tablewrap"><table><tr><th>Клиент</th><th class="num">Записей</th><th class="num">Посетил</th><th class="num">Посещаемость</th></tr>
+{% for c in top_clients %}<tr><td>{{ c.user.get_full_name|default:c.user.username }}</td><td class="num">{{ c.total }}</td><td class="num">{{ c.visits }}</td><td class="num">{{ c.rate }}%</td></tr>{% empty %}<tr><td colspan="4" class="muted">Нет данных.</td></tr>{% endfor %}</table></div>
+
+<h2>Абонементы истекают в ближайшие 7 дней</h2>
+<div class="tablewrap"><table><tr><th>Клиент</th><th>Тариф</th><th>До</th><th class="num">Осталось занятий</th></tr>
+{% for m in expiring %}<tr><td>{{ m.client.get_full_name|default:m.client.username }}</td><td>{{ m.plan }}</td><td>{{ m.end_date|date:"d.m.Y" }}</td><td class="num">{{ m.visits_left }}</td></tr>{% empty %}<tr><td colspan="4" class="muted">Таких нет.</td></tr>{% endfor %}</table></div>
+{% endblock %}
