@@ -24,4 +24,3 @@ python manage.py runserver
 | audit | ChangeLog — журнал со снимками состояний объектов и сравнением «было → стало» |
 | reports | Статистика (annotate/aggregate/F/Q), годовой отчёт `/reports/year/<yyyy>/` |
 
-Подробное объяснение для защиты — файл `ОБЪЯСНЕНИЕ_ДЛЯ_ЗАЩИТЫ.md`.
